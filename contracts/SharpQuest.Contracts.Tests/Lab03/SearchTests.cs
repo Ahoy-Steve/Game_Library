@@ -57,7 +57,7 @@ public class SearchTests
 
     [Fact]
     public void Accents_in_the_query_are_ignored()
-    {       
+    {
         var store = StoreWith(1);
         var item = Wiring.CreateSample(1);
         var word = WordsOf(item.DisplayName).OrderByDescending(w => w.Length).FirstOrDefault();

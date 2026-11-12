@@ -5,6 +5,7 @@ using Capstone.Core.Storage;
 using Capstone.Core.Web;
 using Capstone.Core.Collections;
 using Capstone.Core.Events;
+using Capstone.Core.Functions;
 
 // Lab 02: load the game library from JSON, skip what's invalid, show what's left.
 // dotnet run --project src/Capstone.App                         → local file only
@@ -12,14 +13,8 @@ using Capstone.Core.Events;
 //   (needs the free key in the RAWG_API_KEY environment variable. Never put it in code or in the JSON.)
 
 var library = new GameLibrary();
-//Should be in backlog
-var backlog = new BacklogCounter();
-var recentlyAdded = new RecentlyUsed<Game>(3);
-library.ItemAdded += backlog.Handle;
-library.ItemAdded += item =>
-{
-    if (item is Game game) recentlyAdded.Push(game);
-}; 
+var backlog = new BacklogCounter(library);
+
 
 var path = Path.Combine(AppContext.BaseDirectory, "data", "games.json");
 
@@ -43,12 +38,27 @@ foreach (var item in library.All())
 
 Console.WriteLine();
 
-Console.WriteLine($"Backlog: {backlog.Games} games, {backlog.MoneyTiedUp:0.##} spent on them");
+Console.WriteLine($"Backlog: {backlog.Games} games, {backlog.MoneyTiedUp:0.##} spent on them.");
 Console.WriteLine("Last added:");
-foreach (var game in recentlyAdded.Items)
+foreach (var game in backlog.RecentlyAdded.Items)
     Console.WriteLine($"  {game.Title}");
 
 Console.WriteLine();
+
+var games = library.OfType<Game>().ToList();
+
+Console.WriteLine("Hours per genre:");
+foreach (var row in games.HoursPerGenre())
+    Console.WriteLine($"  {row.Genre,-16} {row.Hours:0.#} h");
+
+Console.WriteLine();
+Console.WriteLine("Worst value (cost per hour played):");
+foreach (var purchase in games.WorstValue().Take(3))
+    Console.WriteLine($"  {purchase.Game.Title}: {purchase.CostPerHour:0.##} per hour");
+
+Console.WriteLine();
+Console.WriteLine($"Genre you abandon most: {games.MostAbandonedGenre() ?? "none yet"}");
+Console.WriteLine($"Best game you never finished: {games.HighestRatedUnfinished()?.Title ?? "none"}");
 
 Console.WriteLine("By status:");
 foreach (var status in Enum.GetValues<Status>())
