@@ -69,6 +69,56 @@ Console.WriteLine("Developers:");
 foreach (IDescribable developer in Developer.Known)
     Console.WriteLine($"  {developer.Describe()}");
 
+var savedPath = Path.Combine(AppContext.BaseDirectory, "data", "library.saved.json");
+
+Console.WriteLine();
+Console.WriteLine("Save and reload:");
+
+try
+{
+    var earlier = await LibraryFile.LoadAsync(savedPath);
+    Console.WriteLine(earlier.Count == 0
+        ? "  No file from an earlier run (first run, or nothing saved yet)."
+        : $"  Found a file from an earlier run: {earlier.Count} games survived the restart.");
+}
+catch (InvalidDataException ex)
+{
+    Console.WriteLine($"  The file from an earlier run is unreadable ({ex.Message}). It will be replaced.");
+}
+
+await LibraryFile.SaveAsync(library, savedPath);
+Console.WriteLine($"  Saved {library.Count} games to {savedPath}");
+
+var reloaded = await LibraryFile.LoadAsync(savedPath);
+Console.WriteLine($"  Reloaded {reloaded.Count} games.");
+Console.WriteLine("  Kinds back: " + string.Join(", ",
+    reloaded.OfType<Game>().GroupBy(g => g.GetType().Name).Select(kind => $"{kind.Count()} {kind.Key}")));
+
+// Every field, in order: not "it didn't throw", but "it is the same game".
+// Move it in the database type
+static string Fingerprint(Game g) =>
+    $"{g.GetType().Name} | {g.Id} | {g.Title} | {g.DeveloperName} | {g.Platform} | {g.Genre} | {g.ReleaseYear} | " +
+    $"{g.Status} | {g.HoursPlayed:R} h | {g.PricePaid} | rating {g.Rating?.ToString() ?? "none"} | {g.Describe()}";
+
+var problems = new List<string>();
+if (reloaded.Count != library.Count)
+    problems.Add($"{library.Count} games saved, {reloaded.Count} came back");
+
+for (var i = 0; i < Math.Min(library.Count, reloaded.Count); i++)
+{
+    var wentIn = Fingerprint(library[i]);
+    var cameBack = Fingerprint(reloaded[i]);
+    if (wentIn != cameBack)
+        problems.Add($"#{i + 1}{Environment.NewLine}      in:   {wentIn}{Environment.NewLine}      back: {cameBack}");
+}
+
+Console.WriteLine(problems.Count == 0
+    ? $"  Round trip OK: {library.Count} games, same order, same kinds, same values."
+    : $"  Round trip PROBLEMS ({problems.Count}):");
+foreach (var problem in problems)
+    Console.WriteLine($"    {problem}");
+
+
 var onlineAt = Array.IndexOf(args, "--online");
 if (onlineAt >= 0)
 {
