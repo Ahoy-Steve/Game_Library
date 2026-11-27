@@ -3,4 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SharpQuest.Contracts\SharpQuest.Contracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="data\games.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

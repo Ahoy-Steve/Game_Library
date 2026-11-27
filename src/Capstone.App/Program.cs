@@ -18,19 +18,7 @@ var backlog = new BacklogCounter(library);
 
 var path = Path.Combine(AppContext.BaseDirectory, "data", "games.json");
 
-using (var doc = JsonDocument.Parse(File.ReadAllText(path)))
-{
-    var mapper = new GameMapper();
-    foreach (var element in doc.RootElement.EnumerateArray())
-    {
-        if (mapper.FromJson(element.GetRawText()) is not Game game)
-            Console.WriteLine($"skipped invalid entry: {element.GetRawText()}");
-        else if (library.FindById(game.Id) is not null)
-            Console.WriteLine($"skipped duplicate Id: {game.Id}");
-        else
-            library.Add(game);
-    }
-}
+await GameSeed.FillAsync(library, path, Console.WriteLine);
 
 Console.WriteLine($"{library.Count} games loaded:");
 foreach (var item in library.All())
@@ -60,6 +48,7 @@ Console.WriteLine();
 Console.WriteLine($"Genre you abandon most: {games.MostAbandonedGenre() ?? "none yet"}");
 Console.WriteLine($"Best game you never finished: {games.HighestRatedUnfinished()?.Title ?? "none"}");
 
+Console.WriteLine();
 Console.WriteLine("By status:");
 foreach (var status in Enum.GetValues<Status>())
     Console.WriteLine($"  {status,-10} {library.All().OfType<Game>().Count(g => g.Status == status)}");
@@ -95,7 +84,6 @@ Console.WriteLine("  Kinds back: " + string.Join(", ",
     reloaded.OfType<Game>().GroupBy(g => g.GetType().Name).Select(kind => $"{kind.Count()} {kind.Key}")));
 
 // Every field, in order: not "it didn't throw", but "it is the same game".
-// Move it in the database type
 static string Fingerprint(Game g) =>
     $"{g.GetType().Name} | {g.Id} | {g.Title} | {g.DeveloperName} | {g.Platform} | {g.Genre} | {g.ReleaseYear} | " +
     $"{g.Status} | {g.HoursPlayed:R} h | {g.PricePaid} | rating {g.Rating?.ToString() ?? "none"} | {g.Describe()}";
@@ -117,7 +105,6 @@ Console.WriteLine(problems.Count == 0
     : $"  Round trip PROBLEMS ({problems.Count}):");
 foreach (var problem in problems)
     Console.WriteLine($"    {problem}");
-
 
 var onlineAt = Array.IndexOf(args, "--online");
 if (onlineAt >= 0)

@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Capstone.Core.ViewModels"
+        xmlns:c="using:SharpQuest.Contracts"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="Capstone.Ui.MainWindow"
+        x:DataType="vm:CatalogueViewModel"
+        Title="Game Library"
+        Width="800" Height="450">
+
+    <!-- No DataContext here and none in MainWindow.axaml.cs: App.axaml.cs sets it, once.
+         Setting it twice binds the window to a second, empty view model, and nothing says a word. -->
+    <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="2*,3*" Margin="12">
+
+        <!-- The search box and the Delete button -->
+        <TextBox Grid.Row="0" Grid.Column="0"
+                 Text="{Binding Filter, Mode=TwoWay}"
+                 PlaceholderText="Search"
+                 Margin="0,0,8,8" />
+        <Button Grid.Row="0" Grid.Column="1"
+                Content="Delete"
+                Command="{Binding RemoveCommand}"
+                HorizontalAlignment="Left"
+                Margin="0,0,0,8" />
+
+        <!-- The shelf -->
+        <ListBox Grid.Row="1" Grid.Column="0"
+                 ItemsSource="{Binding Items}"
+                 SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 Margin="0,0,8,0">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="c:IItem">
+                    <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- The details of the selected game -->
+        <TextBlock Grid.Row="1" Grid.Column="1"
+                   Text="{Binding Details}"
+                   TextWrapping="Wrap"
+                   Margin="8,0,0,0" />
+
+        <!-- How many are showing -->
+        <TextBlock Grid.Row="2" Grid.Column="0"
+                   Text="{Binding Count, StringFormat='{}{0} showing'}"
+                   Margin="0,8,0,0" />
+    </Grid>
+</Window>
