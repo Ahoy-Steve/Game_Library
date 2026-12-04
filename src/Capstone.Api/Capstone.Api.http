@@ -1,0 +1,54 @@
+# Start the API first:  dotnet run --project src/Capstone.Api --launch-profile http
+
+@host = http://localhost:5134
+@key = {{$dotenv CAPSTONE_KEY}}
+
+### Everyone can read: the whole list
+GET {{host}}/items
+
+### Everyone can read: one game
+GET {{host}}/items/gm-001
+
+### An id that isn't there: 404
+GET {{host}}/items/no-such-game
+
+### Add WITHOUT the key: 401
+POST {{host}}/items
+Content-Type: application/json
+
+{ "id": "gm-100", "title": "Hollow Knight", "developerName": "Team Cherry", "platform": "PC", "genre": "Metroidvania",
+  "releaseYear": 2017, "status": "Backlog", "hoursPlayed": 0, "pricePaid": 14.99, "store": "Steam" }
+
+### Add WITH the key: 201, a Location header, and the game in the body
+POST {{host}}/items
+Content-Type: application/json
+X-Api-Key: {{key}}
+
+{ "id": "gm-100", "title": "Hollow Knight", "developerName": "Team Cherry", "platform": "PC", "genre": "Metroidvania",
+  "releaseYear": 2017, "status": "Backlog", "hoursPlayed": 0, "pricePaid": 14.99, "store": "Steam" }
+
+### The same id again: 409
+POST {{host}}/items
+Content-Type: application/json
+X-Api-Key: {{key}}
+
+{ "id": "gm-100", "title": "Hollow Knight", "developerName": "Team Cherry", "platform": "PC", "genre": "Metroidvania",
+  "releaseYear": 2017, "status": "Backlog", "hoursPlayed": 0, "pricePaid": 14.99, "store": "Steam" }
+
+### Not a game: 400
+POST {{host}}/items
+Content-Type: application/json
+X-Api-Key: {{key}}
+
+{}
+
+### Remove WITHOUT the key: 401
+DELETE {{host}}/items/gm-100
+
+### Remove WITH the key: 204
+DELETE {{host}}/items/gm-100
+X-Api-Key: {{key}}
+
+### Remove it again: 404
+DELETE {{host}}/items/gm-100
+X-Api-Key: {{key}}
