@@ -1,7 +1,7 @@
 # Start the API first:  dotnet run --project src/Capstone.Api --launch-profile http
 
 @host = http://localhost:5134
-@key = {{$dotenv CAPSTONE_KEY}}
+@key = {{$processEnv CAPSTONE_KEY}}
 
 ### Everyone can read: the whole list
 GET {{host}}/items

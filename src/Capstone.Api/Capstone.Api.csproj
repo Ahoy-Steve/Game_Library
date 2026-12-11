@@ -7,6 +7,7 @@
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>24b54a42-75b5-46a4-b6fb-158283a47060</UserSecretsId>
   </PropertyGroup>
 
 </Project>

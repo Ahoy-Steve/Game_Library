@@ -1,9 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Your capstone's domain: types, logic, storage. Everything the tests check lives here. -->
-  <ItemGroup>
-    <ProjectReference Include="..\..\contracts\SharpQuest.Contracts\SharpQuest.Contracts.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="data\games.json" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+	<!-- Your capstone's domain: types, logic, storage. Everything the tests check lives here. -->
+	<ItemGroup>
+		<ProjectReference Include="..\..\contracts\SharpQuest.Contracts\SharpQuest.Contracts.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<!-- Lab 11: no versions here. Directory.Packages.props pins them for the whole repository. -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+		<!-- Only `dotnet ef` needs this one: PrivateAssets keeps it from following Core into every program that uses it. -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+	</ItemGroup>
+	<ItemGroup>
+		<!-- Your seed data lives with the model. Every program that uses Core (the console, the window)
+         gets a copy in its own data folder at build time, so there is one file to edit, not one per program. -->
+		<None Include="data\games.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
 </Project>
